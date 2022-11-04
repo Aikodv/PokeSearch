@@ -2,6 +2,7 @@
 <html lang="en">
 {% load static %}
 
+
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -10,47 +11,55 @@
     <link rel="icon" href="{% static 'img/pokeball-icon.ico' %}">
     <title>PokeSearch</title>
 </head>
-<body>
-    <h2>PokeSearch//Hola mundo</h5> 
-    <img src="{% static 'img/pokedex.png' %}" class="image" style="width:100px;">
+<body style="background-color:#021122;">
+
+    <img src="{% static 'img/pokesearch.png' %}" class="image" style="width:100px;">
+    <h2></h2>
+    <img src="{% static 'img/pikachu.png' %}" class="image" style="width:100px;">
     
     <form method="post">
         {% csrf_token %}
-        <input type="text" name="pokemon" placeholder="Buscar pokemon">
-        <button type="submit">Buscar</button>
+        <input type="text" name="pokemon" placeholder="Search pokemon">
+        <button type="submit">Search</button>
     </form>
     <div>
         {% if number and name %}
             <h3>
-                Numero Pokedex: {{number}}
+                <p style="color:white";>Pokedex number: {{number}}</p>
             </h3>
             <h3>
-                Nombre: {{name}}
+                <p style="color:white";>Name: {{name}}</p>
             </h3>
             <h3>
-                Default sprite: 
-            </h3>
-            <img src="{{sprite}}" alt="{{name}} sprite" style="width:70px">
-            <h3>
-                Grupo 7 Fromware Team
+                <p style="color:white";>Name: {{check_evolution}}</p>
             </h3>
             <h3>
-                Alvaro Alcaino
+                <p style="color:white";> Weight: {{weight}}</p>
             </h3>
             <h3>
-                Javier Alarcon
+                <p style="color:white";>Height: {{intersect}}</p>
             </h3>
             <h3>
-                Sebastian Villaroel
+                <p style="color:white";>Type: {{list_types}}</p>
             </h3>
             <h3>
-                Luis Vergara
+                <p style="color:white";>Abilities: {{list_generation}}</p>
             </h3>
+
+            <h3>
+                <p style="color:white";>generation: {{list_pokemon}}</p>
+            </h3>
+            <h3>
+                <p style="color:white";>Default sprite: </p>
+            </h3>
+            <img src="{{sprite}}" alt="{{name}} sprite" style="width:300px">
+            <img src="{{sprite2}}" alt="{{name}} sprite" style="width:300px">
+
 
         {% else %}
         <div>
             <h3>
-                Escribe el nombre o ID de tu pokemon.
+                <p style="color:white";>Write the name or ID of your pokemon.</p>
             </h3>
         </div>
         {% endif %}
