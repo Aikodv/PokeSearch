@@ -4,6 +4,11 @@ Pokédex en español con los 1025 Pokémon y tres juegos, hecha con Django y los
 
 Nació en 2022 como nuestro primer proyecto universitario en Django (equipo Fromware). Esta es la segunda versión, reconstruida desde cero. El código original sigue en el historial de git.
 
+| | |
+| --- | --- |
+| ![Portada: hay que reconocer un Pokémon por su silueta](docs/capturas/portada.webp) | ![Pokédex con búsqueda y filtros por tipo](docs/capturas/pokedex.webp) |
+| ![Ficha de Charizard con sus tipos y formas](docs/capturas/ficha.webp) | ![Adivinador a mitad de una partida, en tema oscuro](docs/capturas/adivinador.webp) |
+
 ## Cómo iniciarlo
 
 En Windows, doble clic en `iniciar.bat`. La primera vez instala lo necesario y después abre la página sola.
