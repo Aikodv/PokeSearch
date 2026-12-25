@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static poke %}
+{% block titulo %}Equipo, PokeSearch{% endblock %}
+{% block cabeza %}<script type="module" src="{% static 'js/equipo.js' %}"></script>{% endblock %}
+{% block contenido %}
+<div class="contenedor pagina">
+  <div>
+    <h1>{% if compartido %}Un equipo compartido contigo{% else %}Tu equipo{% endif %}</h1>
+    <p class="bajada">{% if compartido %}Puedes revisarlo o usarlo como tuyo.{% else %}Junta hasta seis y mira qué tipos te pueden dar problemas.{% endif %}</p>
+  </div>
+  {% if compartido %}
+    {% if miembros %}<form method="post" action="{% url 'equipo_cambiar' %}">{% csrf_token %}<input type="hidden" name="ids" value="{% for p in miembros %}{{ p.id }}{% if not forloop.last %},{% endif %}{% endfor %}"><button class="boton" name="accion" value="usar">Usar este equipo</button> <a href="{% url 'equipo' %}" style="margin-left:1rem">Ver el mío</a></form>
+    {% else %}<p>El enlace no trae ningún Pokémon. <a href="{% url 'equipo' %}">Arma tu propio equipo</a></p>{% endif %}
+  {% elif vacios %}
+  <form class="probar" method="post" action="{% url 'equipo_cambiar' %}" data-agregar>{% csrf_token %}
+    <input type="hidden" name="accion" value="agregar"><input type="hidden" name="numero">
+    <div class="sugeridor" data-sugeridor="elegir"><input class="campo" type="text" placeholder="Agregar un Pokémon" aria-label="Pokémon para agregar" autocomplete="off" spellcheck="false"></div>
+    <button class="boton">Agregar</button>
+  </form>
+  {% endif %}
+
+  <div class="equipo">
+    {% for p in miembros %}<div class="miembro">
+      {% if not compartido %}<form method="post" action="{% url 'equipo_cambiar' %}">{% csrf_token %}<input type="hidden" name="numero" value="{{ p.id }}"><button class="redondo quitar" name="accion" value="quitar" aria-label="Sacar a {{ p.nombre }}" title="Sacar">{% icono "cerrar" %}</button></form>{% endif %}
+      <a class="tarjeta" style="{% colores p %}" href="{{ p.get_absolute_url }}"><span class="arte" style="display:block"><img src="{% arte p.id 256 %}" width="256" height="256" alt=""></span><span class="pie" style="display:block"><strong>{{ p.nombre }}</strong><span>{{ p.tipo1 }}{% if p.tipo2 %} y {{ p.tipo2 }}{% endif %}</span></span></a>
+    </div>{% endfor %}
+    {% for _ in vacios %}<div class="hueco">{% bola %}<span class="oculto-visual">Espacio libre</span></div>{% endfor %}
+  </div>
+
+  {% if miembros %}
+  <div class="acciones">
+    <button class="boton azul" type="button" data-copiar="{{ enlace }}">Copiar enlace del equipo</button>
+    {% if not compartido %}
+      {% if user.is_authenticated %}<form class="guardar" method="post" action="{% url 'equipo_guardar' %}">{% csrf_token %}<input class="campo" name="nombre" maxlength="40" required placeholder="Nombre del equipo" aria-label="Nombre del equipo"><button class="boton suave">Guardar</button></form>
+      {% else %}<a href="{% url 'entrar' %}?next={% url 'equipo' %}">Entra para guardar varios equipos</a>{% endif %}
+      <form method="post" action="{% url 'equipo_cambiar' %}">{% csrf_token %}<button class="enlace" name="accion" value="vaciar">Vaciar</button></form>
+    {% endif %}
+  </div>
+
+  <div class="dos">
+    <section class="bloque">
+      <h2>Cuidado con</h2>
+      {% if peligros %}<div class="lista-tipos">{% for f in peligros %}{% tipo f.tipo %}{% endfor %}</div><p>Varios de tu equipo son débiles a {{ peligros|length|pluralize:"este tipo,estos tipos" }} y pocos lo resisten.</p>
+      {% else %}<p>Ningún tipo le pega fuerte a varios de tu equipo a la vez.</p>{% endif %}
+      {% if sugerencia and sugerencia.pokemon %}<p>Para aguantar mejor a {{ sugerencia.tipo }}, prueba con:</p>
+      <form class="minis" method="post" action="{% url 'equipo_cambiar' %}">{% csrf_token %}<input type="hidden" name="accion" value="agregar">
+        {% for p in sugerencia.pokemon %}<button class="boton suave chico" name="numero" value="{{ p.id }}"><img src="{% arte p.id 128 %}" style="width:44px;height:44px" alt="">Agregar a {{ p.nombre }}</button>{% endfor %}</form>{% endif %}
+    </section>
+    <section class="bloque">
+      <h2>No golpeas fuerte a</h2>
+      {% if sin_cubrir %}<div class="lista-tipos">{% for t in sin_cubrir %}{% tipo t %}{% endfor %}</div><p>Ninguno de tu equipo tiene ventaja contra ellos con ataques de su propio tipo.</p>
+      {% else %}<p>Tienes ventaja contra los dieciocho tipos. Buen equipo.</p>{% endif %}
+    </section>
+  </div>
+
+  <details class="plegable">
+    <summary>Tabla completa de daño recibido</summary>
+    <div class="tabla-ancha"><table class="tabla cobertura">
+      <thead><tr><th scope="col">Ataque</th>{% for p in miembros %}<th scope="col"><img src="{% arte p.id 128 %}" alt="{{ p.nombre }}" loading="lazy"></th>{% endfor %}<th scope="col">Débiles</th><th scope="col">Resisten</th></tr></thead>
+      <tbody>{% for f in filas %}<tr><th scope="row">{% tipo f.tipo False %}</th>{% for m in f.recibidos %}<td class="{% if m > 1 %}mal{% elif m < 1 %}bien{% endif %}">{{ m|signo }}</td>{% endfor %}<td>{{ f.debiles }}</td><td>{{ f.resisten }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+  {% endif %}
+
+  {% if guardados and not compartido %}
+  <section class="bloque">
+    <h2>Equipos guardados</h2>
+    {% for e, ps in guardados %}<div class="guardado">
+      <strong>{{ e.nombre }}</strong>
+      <span class="minis">{% for p in ps %}<img src="{% arte p.id 128 %}" alt="{{ p.nombre }}" loading="lazy">{% endfor %}</span>
+      <form method="post" action="{% url 'equipo_cambiar' %}">{% csrf_token %}<input type="hidden" name="ids" value="{{ e.miembros|join:',' }}"><button class="boton suave chico" name="accion" value="usar">Usar</button></form>
+      <form method="post" action="{% url 'equipo_borrar' e.pk %}" data-confirmar="¿Borrar el equipo «{{ e.nombre }}»?">{% csrf_token %}<button class="enlace">Borrar</button></form>
+    </div>{% endfor %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

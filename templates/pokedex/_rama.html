@@ -1,0 +1,7 @@
+{% load poke %}
+<div class="rama">
+  <a class="nodo" href="{{ nodo.get_absolute_url }}"{% if nodo.id == p.id %} aria-current="page"{% endif %}><img src="{% arte nodo.id 128 %}" width="104" height="104" alt="" loading="lazy">{{ nodo.nombre }}</a>
+  {% if nodo.ramas %}<div class="hijas{% if nodo.ramas|length > 3 %} muchas{% endif %}">{% for h in nodo.ramas %}
+    <div class="hija"><span class="paso">{{ h.condicion|default:"Evoluciona" }}{% icono "derecha" %}</span>{% include "pokedex/_rama.html" with nodo=h %}</div>{% endfor %}
+  </div>{% endif %}
+</div>

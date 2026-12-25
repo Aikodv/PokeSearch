@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static poke %}
+{% block titulo %}Diario, PokeSearch{% endblock %}
+{% block cabeza %}<script type="module" src="{% static 'js/diario.js' %}"></script>{% endblock %}
+{% block contenido %}
+<div class="contenedor pagina" data-diario data-url="{% url 'diario_jugar' %}" style="gap:1.6rem">
+  <div>
+    <h1>El secreto de hoy</h1>
+    <p class="bajada">Adivina el Pokémon del {{ fecha|date:"j \d\e F" }} en {{ intentos }} intentos. Cada intento te dice en qué se parecen.</p>
+  </div>
+  <form class="probar" data-probar>
+    <div class="sugeridor" data-sugeridor="elegir"><input class="campo" type="text" placeholder="Escribe un Pokémon" aria-label="Pokémon que quieres probar" autocomplete="off" spellcheck="false"></div>
+    <button class="boton">Probar</button>
+  </form>
+  <p data-quedan aria-live="polite" style="font-weight:700"></p>
+  <section class="final" data-final hidden>
+    <img width="220" height="220" alt="" data-final-img>
+    <div class="bloque">
+      <h2 data-final-titulo></h2>
+      <p data-final-texto></p>
+      <p>El próximo sale en <b data-reloj></b>.</p>
+      <div class="acciones"><button class="boton" type="button" data-compartir>Copiar mi resultado</button><a data-final-ver>Ver su ficha</a></div>
+    </div>
+  </section>
+  <div class="claves">
+    <span><i class="si"></i>Igual</span><span><i class="cerca"></i>Cerca, o tiene ese tipo en el otro lugar</span><span><i></i>Distinto</span>
+    <span>{% icono "sube" %}El secreto es mayor</span><span>{% icono "baja" %}El secreto es menor</span>
+  </div>
+  <div class="tabla-ancha" tabindex="0" role="group" aria-label="Tus intentos">
+    <div class="intentos" data-intentos>
+      <div class="intento titulos"><span>Pokémon</span><span>Tipo 1</span><span>Tipo 2</span><span>Región</span><span>Color</span><span>Etapa</span><span>Altura</span><span>Peso</span></div>
+    </div>
+  </div>
+  <template data-flecha="sube">{% icono "sube" %}</template><template data-flecha="baja">{% icono "baja" %}</template>
+  {{ estado|json_script:"estado" }}
+</div>
+{% endblock %}

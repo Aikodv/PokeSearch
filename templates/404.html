@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}No encontrado, PokeSearch{% endblock %}
+{% block contenido %}
+<div class="contenedor perdido">
+  <img src="{% static 'img/pikaded.gif' %}" width="498" height="334" alt="Pikachu desmayado">
+  <h1>Esta página se escapó</h1>
+  <p>La dirección no existe o cambió de lugar.</p>
+  <div class="acciones"><a class="boton" href="{% url 'pokedex' %}">Ir a la Pokédex</a><a href="{% url 'portada' %}">Volver al inicio</a></div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% load static poke %}
+<span hidden data-cuantos="{{ total }}"></span>
+{% for p in pagina %}
+<a class="tarjeta" style="{% colores p %}" href="{{ p.get_absolute_url }}">
+  <span class="num">{{ p.numero }}</span>
+  <span class="marcas">{% if p.id in favoritos %}{% icono "corazon" %}<span class="oculto-visual">Favorito</span>{% endif %}{% if p.id in capturados %}{% bola %}<span class="oculto-visual">Capturado</span>{% endif %}</span>
+  <span class="arte" style="display:block"><img src="{% arte p.id 256 %}" width="256" height="256" alt="" loading="lazy"></span>
+  <span class="pie" style="display:block"><strong>{{ p.nombre }}</strong><span>{{ p.tipo1 }}{% if p.tipo2 %} y {{ p.tipo2 }}{% endif %}</span></span>
+</a>
+{% empty %}
+<div class="vacio-grande">
+  <img src="{% static 'img/psyduck.png' %}" alt="">
+  <h2>Ningún Pokémon calza con eso</h2>
+  <p>Quita algún filtro o revisa cómo escribiste el nombre.</p>
+  <a class="boton" href="{% url 'pokedex' %}">Ver los 1025</a>
+</div>
+{% endfor %}
+{% if siguiente %}<div class="mas"><a class="boton azul" data-mas href="?{{ siguiente }}">Cargar más</a></div>{% endif %}

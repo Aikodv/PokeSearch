@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static poke %}
+{% block cabeza %}<script type="module" src="{% static 'js/quien.js' %}"></script><script type="module" src="{% static 'js/puntos.js' %}"></script>{% endblock %}
+{% block contenido %}
+{% include "parciales/quien.html" with sala="portada" %}
+<div class="contenedor pagina" style="gap:4rem">
+  <section class="franja-oak">
+    <div>
+      <div class="oak">
+        <img src="{% static 'img/profesor_oak.png' %}" width="148" height="125" alt="Profesor Oak">
+        <p class="dialogo">Piensa en un Pokémon, el que quieras. Te haré unas preguntas y te diré cuál es.</p>
+      </div>
+      <div class="acciones" style="margin-top:1.4rem">
+        <a class="boton azul" href="{% url 'adivinador' %}">Ya lo pensé, pregúntame</a>
+      </div>
+    </div>
+    <div>
+      <canvas class="puntos" data-puntos aria-hidden="true"></canvas>
+      <p class="leyenda">Cada punto es uno de los {{ colores|length }} Pokémon, con su color. Se apagan a medida que respondes.</p>
+      {{ colores|json_script:"colores" }}
+    </div>
+  </section>
+
+  <section class="dia" aria-label="Hoy">
+    <a class="del-dia" style="{% colores del_dia %}" href="{{ del_dia.get_absolute_url }}">
+      <img src="{% arte del_dia.id 475 %}" width="260" height="260" alt="">
+      <div>
+        <span class="leyenda">Pokémon del día</span>
+        <h2>{{ del_dia.nombre }}</h2>
+        <p>{{ del_dia.descripcion }}</p>
+      </div>
+    </a>
+    <div class="secreto">
+      <h2>El secreto de hoy</h2>
+      <div class="muestras" aria-hidden="true"><i></i><i class="cerca"></i><i></i><i class="si"></i><i class="cerca"></i><i class="si"></i></div>
+      <p>Un Pokémon distinto cada día, el mismo para todos. Tienes ocho intentos.</p>
+      <div><a class="boton" href="{% url 'diario' %}">Jugar el diario</a></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Recorre la Pokédex por región</h2>
+    <ul class="regiones">
+      {% for n, nombre, cuantos, iniciales in regiones %}
+      <li><a href="{% url 'pokedex' %}?gen={{ n }}">
+        <span><strong>{{ nombre }}</strong>{{ cuantos }} Pokémon</span>
+        <span class="trio">{% for i in iniciales %}<img src="{% arte i 128 %}" width="62" height="62" alt="" loading="lazy">{% endfor %}</span>
+      </a></li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

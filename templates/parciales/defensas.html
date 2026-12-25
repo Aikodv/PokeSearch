@@ -1,0 +1,4 @@
+{% load poke %}
+<dl class="danos">{% for g in defensas %}
+  <div><dt><b>{{ g.signo }}</b> {{ g.texto }}</dt><dd class="lista-tipos">{% for t in g.tipos %}{% tipo t %}{% endfor %}</dd></div>{% endfor %}
+</dl>

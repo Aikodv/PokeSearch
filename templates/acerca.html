@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Quiénes lo hicimos, PokeSearch{% endblock %}
+{% block contenido %}
+<div class="contenedor pagina">
+  <div>
+    <h1>Quiénes lo hicimos</h1>
+    <p class="bajada">PokeSearch nació en 2022 como nuestro primer proyecto universitario en Django, con el equipo Fromware. Esta es su segunda versión, reconstruida desde cero.</p>
+  </div>
+  <ul class="creadores">{% for nombre, usuario, foto in creadores %}
+    <li><a href="https://github.com/{{ usuario }}" rel="noopener"><img src="https://avatars.githubusercontent.com/u/{{ foto|stringformat:'d' }}?v=4&s=260" width="130" height="130" alt="" loading="lazy">{{ nombre }}</a></li>{% endfor %}
+  </ul>
+  <section class="bloque" style="max-width:68ch">
+    <h2>De dónde salen los datos</h2>
+    <p>Los nombres, descripciones y estadísticas vienen de <a href="https://pokeapi.co">PokeAPI</a>, un proyecto abierto y gratuito. También puedes consultarlos aquí en formato JSON, por ejemplo en <a href="{% url 'api_pokemon' 'pikachu' %}">/api/pokemon/pikachu/</a>.</p>
+  </section>
+</div>
+{% endblock %}

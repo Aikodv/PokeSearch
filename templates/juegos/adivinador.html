@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static poke %}
+{% block titulo %}Adivinador, PokeSearch{% endblock %}
+{% block cabeza %}<script type="module" src="{% static 'js/adivinador.js' %}"></script>{% endblock %}
+{% block contenido %}
+<div class="contenedor pagina">
+  <div>
+    <h1>Adivinador</h1>
+    <p class="bajada">Piensa en cualquier Pokémon y responde lo que sepas. Si te equivocas en una, no pasa nada.</p>
+  </div>
+  <div class="mesa" data-adivinador data-url="{% url 'adivinador_jugar' %}">
+    <div>
+      <div class="oak">
+        <img src="{% static 'img/profesor_oak.png' %}" width="148" height="125" alt="Profesor Oak">
+        <p class="dialogo" data-dialogo aria-live="polite">¿Ya tienes uno en mente?</p>
+      </div>
+      <div data-inicio class="acciones" style="margin-top:1.1rem"><button class="boton" type="button" data-empezar>Sí, empieza a preguntar</button></div>
+      <div class="respuestas" data-respuestas hidden>
+        <button class="boton fuerte" type="button" value="si">Sí</button>
+        <button class="boton fuerte" type="button" value="no">No</button>
+        <button class="boton suave" type="button" value="creo_si">Creo que sí</button>
+        <button class="boton suave" type="button" value="no_se">No sé</button>
+        <button class="boton suave" type="button" value="creo_no">Creo que no</button>
+      </div>
+      <div class="propuesta" data-propuesta hidden>
+        <img data-propuesta-img width="300" height="300" alt="">
+        <div class="acciones" data-propuesta-botones><button class="boton" type="button" value="si">¡Sí, es ese!</button><button class="boton suave" type="button" value="no">No, sigue</button></div>
+        <div class="acciones" data-fin hidden><button class="boton" type="button" data-empezar>Jugar otra vez</button><a class="boton suave" data-ver>Ver su ficha</a></div>
+      </div>
+      <form class="probar" data-revelar hidden style="margin-top:1.1rem">
+        <div class="sugeridor" data-sugeridor="elegir"><input class="campo" type="text" placeholder="¿Cuál era?" aria-label="El Pokémon en que pensabas" autocomplete="off" spellcheck="false"></div>
+        <button class="boton">Era este</button>
+      </form>
+      <div data-errores hidden style="margin-top:1.1rem"><p><b>En estas respuestas no coincidimos:</b></p><ul class="errores"></ul></div>
+      <div class="progreso"><span data-numero></span><button class="enlace" type="button" data-deshacer hidden>Cambiar la respuesta anterior</button></div>
+    </div>
+    <div>
+      <canvas class="puntos" data-puntos aria-hidden="true"></canvas>
+      <p class="quedan" data-quedan aria-live="polite">{{ colores|length }} posibles</p>
+      <p class="leyenda">Cada punto es un Pokémon, con su color. Los grandes son los que todavía calzan con tus respuestas.{% if partidas %} En {{ partidas }} partida{{ partidas|pluralize }} he acertado el {{ aciertos }}%.{% endif %}</p>
+    </div>
+  </div>
+  {{ colores|json_script:"colores" }}
+</div>
+{% endblock %}

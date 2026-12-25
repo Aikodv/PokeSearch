@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static poke %}
+{% block titulo %}¿Quién es ese Pokémon?, PokeSearch{% endblock %}
+{% block cabeza %}<script type="module" src="{% static 'js/quien.js' %}"></script>{% endblock %}
+{% block contenido %}
+<div class="contenedor pagina" data-preparacion>
+ <div class="antesala">
+  <div class="bloque" style="gap:1.8rem">
+  <div>
+    <h1>¿Quién es ese Pokémon?</h1>
+    <p class="bajada">Tienes tres vidas. Responder rápido y acertar seguido da más puntos, y cada Pokémon que reconozcas queda capturado en tu colección.</p>
+  </div>
+  <form class="preparar" data-preparar data-cancion="{% static 'audio/wtp.mp3' %}">
+    <fieldset class="grupo-opciones"><legend>Reconocerlo por</legend><div class="pastillas">
+      <label class="pastilla"><input type="radio" name="reto" value="silueta" checked><span>Su silueta</span></label>
+      <label class="pastilla"><input type="radio" name="reto" value="grito"><span>Su grito</span></label>
+    </div></fieldset>
+    <fieldset class="grupo-opciones"><legend>Responder</legend><div class="pastillas">
+      <label class="pastilla"><input type="radio" name="modo" value="opciones" checked><span>Entre cuatro opciones</span></label>
+      <label class="pastilla"><input type="radio" name="modo" value="escribir"><span>Escribiendo el nombre (doble puntaje)</span></label>
+    </div></fieldset>
+    <fieldset class="grupo-opciones"><legend>Regiones <small style="font-weight:500">(si no eliges ninguna, van todas)</small></legend><div class="pastillas">{% for n, nombre in regiones %}
+      <label class="pastilla"><input type="checkbox" name="gens" value="{{ n }}"><span>{{ nombre }}</span></label>{% endfor %}
+    </div></fieldset>
+    <label class="pastilla" style="justify-self:start"><input type="checkbox" name="cancion" checked><span>{% icono "sonido" %}Canción al empezar</span></label>
+    <div class="acciones"><button class="boton">Empezar</button><a href="{% url 'ranking' %}">Ver el ranking</a></div>
+  </form>
+  </div>
+  <div class="figura" aria-hidden="true">{% include "parciales/boom.html" %}<span class="signo">?</span></div>
+ </div>
+</div>
+<div data-juego hidden>{% include "parciales/quien.html" with sala="quien" %}
+  <div class="contenedor" style="padding-block:1.2rem"><button class="enlace" type="button" data-cambiar>Cambiar las opciones del juego</button></div>
+</div>
+{% endblock %}

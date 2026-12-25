@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static poke %}
+{% block titulo %}Pokédex, PokeSearch{% endblock %}
+{% block cabeza %}<script type="module" src="{% static 'js/pokedex.js' %}"></script>{% endblock %}
+{% block contenido %}
+<div class="contenedor pagina" style="gap:1.4rem">
+  <div class="encabezado">
+    <h1>Pokédex</h1>
+    <p class="bajada" aria-live="polite"><b data-total>{{ total }}</b> Pokémon</p>
+  </div>
+  <form class="filtros" data-filtros method="get">
+    <div class="fila-filtros">
+      <input class="campo" type="search" name="q" value="{{ f.q }}" placeholder="Nombre o número" aria-label="Nombre o número" maxlength="40" autocomplete="off" spellcheck="false">
+      <label class="oculto-visual" for="orden">Ordenar por</label>
+      <select class="campo" name="orden" id="orden">{% for k, n in ordenes %}<option value="{{ k }}"{% if f.orden == k %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+      <a class="enlace" data-limpiar href="{% url 'pokedex' %}"{% if not hay_filtros and not f.q %} hidden{% endif %}>Quitar filtros</a>
+      <noscript><button class="boton chico">Filtrar</button></noscript>
+    </div>
+    <fieldset class="grupo-opciones">
+      <legend>Tipo <small style="font-weight:500">(hasta dos)</small></legend>
+      <div class="pastillas">{% for t in tipos %}
+        <label class="pastilla de-tipo" style="--c:{{ t.color }};--t:{{ t.tinta }}"><input type="checkbox" name="tipo" value="{{ t.slug }}"{% if t.slug in f.tipo %} checked{% endif %}><span>{{ t.nombre }}</span></label>{% endfor %}
+      </div>
+    </fieldset>
+    <details{% if f.gen or f.color or f.grupo or f.mios %} open{% endif %}>
+      <summary>Región, color y más</summary>
+      <div>
+        <fieldset class="grupo-opciones">
+          <legend>Región</legend>
+          <div class="pastillas">{% for n, nombre in regiones %}
+            <label class="pastilla"><input type="checkbox" name="gen" value="{{ n }}"{% if n in f.gen %} checked{% endif %}><span>{{ nombre }}</span></label>{% endfor %}
+          </div>
+        </fieldset>
+        <fieldset class="grupo-opciones">
+          <legend>Color</legend>
+          <div class="pastillas">
+            <label class="pastilla"><input type="radio" name="color" value=""{% if not f.color %} checked{% endif %}><span>Todos</span></label>{% for k, nombre, hex in colores %}
+            <label class="pastilla" style="--c:{{ hex }}"><input type="radio" name="color" value="{{ k }}"{% if f.color == k %} checked{% endif %}><span><i class="muestra"></i>{{ nombre }}</span></label>{% endfor %}
+          </div>
+        </fieldset>
+        <div class="fila-filtros">
+          <label>Grupo <select class="campo" name="grupo"><option value="">Todos</option>{% for k, n in grupos %}<option value="{{ k }}"{% if f.grupo == k %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+          <label>Mi colección <select class="campo" name="mios"><option value="">Todos</option>{% for k, n in mios %}<option value="{{ k }}"{% if f.mios == k %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+        </div>
+      </div>
+    </details>
+  </form>
+  <div class="tarjetas" data-tarjetas data-total="{{ total }}">{% include "pokedex/_tarjetas.html" %}</div>
+</div>
+{% endblock %}

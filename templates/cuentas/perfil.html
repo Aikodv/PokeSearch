@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load poke l10n %}
+{% block titulo %}Mi colección, PokeSearch{% endblock %}
+{% block contenido %}
+<div class="contenedor pagina">
+  <div class="encabezado">
+    <h1>{% if user.is_authenticated %}Colección de {{ user.username }}{% else %}Mi colección{% endif %}</h1>
+    {% if user.is_authenticated %}<form method="post" action="{% url 'salir' %}">{% csrf_token %}<button class="enlace">Salir</button></form>
+    {% else %}<p>Está guardada solo en este navegador. <a href="{% url 'registro' %}">Crea una cuenta</a> para no perderla.</p>{% endif %}
+  </div>
+  <div class="dos">
+    <section class="avance">
+      <p><span class="cuenta">{{ capturados }}</span> de {{ total }} capturados</p>
+      <div class="barra" style="--v:{% widthratio capturados total 100 %}"><i></i></div>
+      <p class="leyenda">Captura Pokémon reconociéndolos en <a href="{% url 'quien' %}">¿Quién es ese Pokémon?</a>, en el <a href="{% url 'diario' %}">diario</a> o en el <a href="{% url 'adivinador' %}">adivinador</a>.</p>
+      {% if ultimos %}<h2 style="margin-top:1rem">Últimos capturados</h2>
+      <div class="minis">{% for p in ultimos %}<a href="{{ p.get_absolute_url }}" title="{{ p.nombre }}"><img src="{% arte p.id 128 %}" width="74" height="74" alt="{{ p.nombre }}"></a>{% endfor %}</div>
+      <p><a href="{% url 'pokedex' %}?mios=faltan">Ver los que me faltan</a></p>{% endif %}
+    </section>
+    <section class="bloque">
+      <h2>Por región</h2>
+      <div class="por-region">{% for r in regiones %}
+        <a href="{% url 'pokedex' %}?gen={{ r.generacion }}">{{ r.nombre }}</a><span class="barra" style="--v:{{ r.ancho|unlocalize }}"><i></i></span><b>{{ r.tengo }} de {{ r.total }}</b>{% endfor %}
+      </div>
+    </section>
+  </div>
+  <section class="bloque">
+    <h2>Favoritos</h2>
+    {% if favoritos %}<div class="minis">{% for p in favoritos %}<a href="{{ p.get_absolute_url }}" title="{{ p.nombre }}"><img src="{% arte p.id 128 %}" width="74" height="74" alt="{{ p.nombre }}" loading="lazy"></a>{% endfor %}</div>
+    {% else %}<p>Marca un Pokémon con el corazón de su ficha y aparecerá aquí.</p>{% endif %}
+  </section>
+  {% if user.is_authenticated %}
+  <div class="dos">
+    <section class="bloque"><h2>Mis mejores puntajes</h2>
+      {% if puntajes %}<table class="tabla"><thead><tr><th scope="col">Reto</th><th class="n" scope="col">Puntos</th><th class="n" scope="col">Aciertos</th></tr></thead><tbody>{% for p in puntajes %}<tr><td>{{ p.get_reto_display }}</td><td class="n">{{ p.puntos }}</td><td class="n">{{ p.aciertos }}</td></tr>{% endfor %}</tbody></table>
+      {% else %}<p>Aún no guardas ningún puntaje.</p>{% endif %}
+    </section>
+    <section class="bloque"><h2>Diario</h2>
+      <p>Has ganado {{ diarios_ganados }} {{ diarios_ganados|pluralize:"vez,veces" }}. Tu racha actual es de {{ racha_diaria }} día{{ racha_diaria|pluralize }}.</p>
+    </section>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% load static poke l10n %}
+{% block titulo %}{{ v.nombre }}, PokeSearch{% endblock %}
+{% block descripcion %}{{ p.nombre }}, {{ p.categoria }}. {{ p.descripcion }}{% endblock %}
+{% block cabeza %}<script type="module" src="{% static 'js/ficha.js' %}"></script>{% endblock %}
+{% block contenido %}
+<section class="portada-ficha" style="{% colores v %}">
+  <div class="contenedor">
+    <div class="datos">
+      <span class="num">{{ p.numero }}</span>
+      <h1>{{ v.nombre }}</h1>
+      <p style="font-size:1.2rem;font-weight:700">{{ p.categoria }}{% if p.distintivo %}. {{ p.distintivo }}{% endif %}</p>
+      <div class="lista-tipos">{% for t in v.tipos %}{% tipo t %}{% endfor %}</div>
+      <div class="acciones">
+        <form method="post" action="{% url 'favorito' p.id %}" data-favorito>{% csrf_token %}
+          <button class="boton claro boton-corazon" aria-pressed="{{ es_favorito|yesno:'true,false' }}">{% icono "corazon" %}<span>{{ es_favorito|yesno:"En favoritos,Favorito" }}</span></button></form>
+        <form method="post" action="{% url 'equipo_cambiar' %}">{% csrf_token %}<input type="hidden" name="numero" value="{{ p.id }}">
+          <button class="boton claro" name="accion" value="{{ en_equipo|yesno:'quitar,agregar' }}">{{ en_equipo|yesno:"Sacar del equipo,Sumar al equipo" }}</button></form>
+        <button class="boton claro" type="button" data-sonar="{{ p.grito }}" aria-label="Escuchar el grito de {{ p.nombre }}">{% icono "sonido" %}Grito</button>
+        <button class="boton claro" type="button" data-shiny aria-pressed="false">{% icono "brillo" %}Shiny</button>
+      </div>
+      {% if capturado %}<p style="display:flex;gap:.5rem;align-items:center;font-weight:700">{% bola %}Ya lo capturaste</p>{% endif %}
+    </div>
+    <img class="ilustracion" src="{% arte v.id 475 %}" data-normal="{% arte v.id 475 %}" data-brillante="{% arte v.id 475 'shiny' %}" width="475" height="475" alt="{{ v.nombre }}">
+    <span class="japones{% if p.nombre_ja|length > 5 %} largo{% endif %}" lang="ja" title="Su nombre en japonés">{{ p.nombre_ja }}</span>
+  </div>
+</section>
+
+<div class="contenedor pagina" style="padding-top:1.4rem">
+  <nav class="vecinos" aria-label="Pokédex">
+    {% if anterior %}<a href="{{ anterior.get_absolute_url }}" rel="prev">{% icono "izquierda" %}{{ anterior.nombre }}</a>{% else %}<span></span>{% endif %}
+    {% if siguiente %}<a href="{{ siguiente.get_absolute_url }}" rel="next">{{ siguiente.nombre }}{% icono "derecha" %}</a>{% endif %}
+  </nav>
+
+  {% if formas %}
+  <nav class="formas" aria-label="Formas">
+    <a href="{{ p.get_absolute_url }}"{% if v.id == p.id %} aria-current="page"{% endif %}>{{ p.nombre }}</a>
+    {% for f in formas %}<a href="{{ p.get_absolute_url }}?forma={{ f.slug }}"{% if v.id == f.id %} aria-current="page"{% endif %}>{{ f.nombre }}</a>{% endfor %}
+  </nav>
+  {% endif %}
+
+  <div class="dos">
+    <section class="bloque">
+      <p class="relato">{{ p.descripcion }}</p>
+      <dl class="medidas">
+        <div><dt>Altura</dt><dd>{{ v.altura_m }} m</dd></div>
+        <div><dt>Peso</dt><dd>{{ v.peso_kg }} kg</dd></div>
+        <div><dt>Región</dt><dd>{{ p.region }}</dd></div>
+        <div><dt>Género</dt><dd>{% if p.porcentaje_hembra is None %}Sin género{% else %}{{ p.porcentaje_macho|floatformat }}% macho, {{ p.porcentaje_hembra|floatformat }}% hembra{% endif %}</dd></div>
+        <div><dt>Grupos huevo</dt><dd>{{ p.grupos_huevo|join:" y " }}</dd></div>
+        <div><dt>Ratio de captura</dt><dd>{{ p.ratio_captura }} de 255</dd></div>
+        {% if p.habitat %}<div><dt>Hábitat</dt><dd>{{ p.habitat|capfirst }}</dd></div>{% endif %}
+      </dl>
+    </section>
+    <section class="bloque">
+      <h2>Estadísticas</h2>
+      <div class="barras">{% for e in v.estadisticas %}
+        <span>{{ e.nombre }}</span><b>{{ e.valor }}</b><span class="barra" style="--v:{{ e.ancho|unlocalize }}"><i></i></span>{% endfor %}
+        <span>Total</span><b>{{ v.total }}</b><span>{% if v.id == p.id %}N.º {{ puesto }} de la Pokédex{% endif %}</span>
+      </div>
+      <a href="{% url 'comparar' %}?a={{ p.slug }}">Comparar {{ p.nombre }} con otro</a>
+    </section>
+  </div>
+
+  {% if familia %}
+  <section class="bloque">
+    <h2>Línea evolutiva</h2>
+    <div class="arbol" tabindex="0" role="group" aria-label="Línea evolutiva">{% for nodo in familia %}{% include "pokedex/_rama.html" %}{% endfor %}</div>
+  </section>
+  {% endif %}
+
+  <div class="dos">
+    <section class="bloque">
+      <h2>Cuánto daño recibe</h2>
+      {% include "parciales/defensas.html" %}
+    </section>
+    <section class="bloque">
+      <h2>Habilidades</h2>
+      <dl class="habilidades">{% for h in habilidades %}
+        <div><dt>{{ h.habilidad.nombre }}{% if h.oculta %} <small>(oculta)</small>{% endif %}</dt><dd>{{ h.habilidad.descripcion }}</dd></div>{% endfor %}
+      </dl>
+    </section>
+  </div>
+
+  {% if movimientos %}
+  <details class="plegable">
+    <summary>Movimientos que aprende por nivel ({{ movimientos|length }})</summary>
+    <div class="tabla-ancha"><table class="tabla">
+      <thead><tr><th class="n" scope="col">Nivel</th><th scope="col">Movimiento</th><th scope="col">Tipo</th><th scope="col">Clase</th><th class="n" scope="col">Potencia</th><th class="n" scope="col">Precisión</th><th class="n" scope="col">PP</th></tr></thead>
+      <tbody>{% for nivel, m in movimientos %}
+        <tr><td class="n">{% if nivel == 0 %}Al evolucionar{% else %}{{ nivel }}{% endif %}</td><td><b>{{ m.nombre }}</b></td><td>{% tipo m.tipo False %}</td><td>{{ m.get_clase_display }}</td><td class="n">{{ m.potencia|default_if_none:"–" }}</td><td class="n">{% if m.precision %}{{ m.precision }}%{% else %}–{% endif %}</td><td class="n">{{ m.pp|default_if_none:"–" }}</td></tr>{% endfor %}
+      </tbody></table></div>
+  </details>
+  {% endif %}
+</div>
+{% endblock %}

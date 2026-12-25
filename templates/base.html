@@ -1,0 +1,65 @@
+{% load static poke %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}PokeSearch{% endblock %}</title>
+  <meta name="description" content="{% block descripcion %}Pokédex en español con los 1025 Pokémon, un adivinador que lee tu mente y el clásico ¿Quién es ese Pokémon?{% endblock %}">
+  <meta name="csrf" content="{{ csrf_token }}">
+  <meta name="theme-color" content="#2b56b5">
+  <link rel="icon" href="{% static 'img/pokeball-icon.ico' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+  <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
+  <script>try { const t = localStorage.tema; if (t) document.documentElement.dataset.tema = t; } catch {}</script>
+  <script type="module" src="{% static 'js/base.js' %}"></script>
+  {% block cabeza %}{% endblock %}
+</head>
+<body data-indice="{% url 'api_indice' %}" data-arte="{% url 'imagen' 0 128 'normal' %}" data-ficha="{% url 'pokemon' 'SLUG' %}">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <div class="contenedor">
+      <a class="logo" href="{% url 'portada' %}"><img src="{% static 'img/pokesearch.png' %}" width="491" height="121" alt="PokeSearch, inicio"></a>
+      <nav class="menu" aria-label="Principal">{% include "parciales/menu.html" %}</nav>
+      <div class="herramientas">
+        <button class="abrir-busqueda" type="button" data-abrir-busqueda aria-label="Buscar un Pokémon" title="Buscar (tecla /)">{% icono "buscar" %}<span>Buscar</span></button>
+        <button class="redondo" type="button" data-tema-boton aria-label="Cambiar entre tema claro y oscuro" title="Cambiar tema">{% icono "tema" %}</button>
+        <a class="mi-coleccion" href="{% url 'perfil' %}" title="Mi colección">{% bola %}<span data-capturados>{{ coleccion.capturados|length }}</span><span class="oculto-visual">capturados, ver mi colección</span></a>
+        <details class="menu-movil">
+          <summary class="redondo" aria-label="Menú">{% icono "menu" %}</summary>
+          <nav aria-label="Principal">{% include "parciales/menu.html" %}</nav>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido">{% block contenido %}{% endblock %}</main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <nav aria-label="Más páginas">
+        <a href="{% url 'ranking' %}">Ranking</a>
+        <a href="{% url 'al_azar' %}">Pokémon al azar</a>
+        <a href="{% url 'acerca' %}">Quiénes lo hicimos</a>
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'salir' %}">{% csrf_token %}<button class="enlace" style="color:#fff;padding:0">Salir de {{ user.username }}</button></form>
+        {% else %}
+          <a href="{% url 'entrar' %}">Entrar</a>
+          <a href="{% url 'registro' %}">Crear cuenta</a>
+        {% endif %}
+      </nav>
+      <p>Proyecto de fans sin fines de lucro. Datos e imágenes de <a href="https://pokeapi.co">PokeAPI</a>. Pokémon es marca de Nintendo, Game Freak y Creatures.</p>
+    </div>
+  </footer>
+
+  <dialog class="buscador" aria-label="Buscar un Pokémon">
+    <div class="sugeridor" data-sugeridor="ir">
+      <input class="campo" type="text" placeholder="Nombre o número" aria-label="Nombre o número del Pokémon" autocomplete="off" spellcheck="false">
+    </div>
+  </dialog>
+  <div class="avisos" role="status" aria-live="polite">
+    {% for m in messages %}<p class="aviso {{ m.tags }}">{{ m }}</p>{% endfor %}
+  </div>
+</body>
+</html>

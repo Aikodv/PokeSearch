@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Crear cuenta, PokeSearch{% endblock %}
+{% block contenido %}
+<div class="contenedor pagina"><div class="formulario">
+  <div><h1>Crear cuenta</h1><p class="bajada">Para no perder tu colección y verla en cualquier dispositivo. Lo que ya capturaste se guarda en ella.</p></div>
+  <form method="post">{% include "parciales/campos.html" %}<button class="boton">Crear cuenta</button></form>
+  <p>¿Ya tienes una? <a href="{% url 'entrar' %}">Entrar</a></p>
+</div></div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static poke l10n %}
+{% block titulo %}{% if a and b %}{{ a.nombre }} contra {{ b.nombre }}{% else %}Comparar{% endif %}, PokeSearch{% endblock %}
+{% block contenido %}
+<div class="contenedor pagina">
+  <div>
+    <h1>Comparar</h1>
+    <p class="bajada">Dos Pokémon frente a frente: estadísticas, tipos y quién pega primero.</p>
+  </div>
+  <form class="elegir-dos" method="get">
+    <div><label for="a">Primero</label><div class="sugeridor" data-sugeridor="escribir"><input class="campo" id="a" name="a" type="text" value="{% if a %}{{ a.nombre }}{% else %}{{ texto_a }}{% endif %}" placeholder="Nombre o número" autocomplete="off" spellcheck="false" required></div></div>
+    <div><label for="b">Segundo</label><div class="sugeridor" data-sugeridor="escribir"><input class="campo" id="b" name="b" type="text" value="{% if b %}{{ b.nombre }}{% else %}{{ texto_b }}{% endif %}" placeholder="Nombre o número" autocomplete="off" spellcheck="false" required></div></div>
+    <button class="boton">Comparar</button>
+  </form>
+  {% if texto_a and not a %}<p class="errorlist">No encontré ningún Pokémon llamado «{{ texto_a }}».</p>{% endif %}
+  {% if texto_b and not b %}<p class="errorlist">No encontré ningún Pokémon llamado «{{ texto_b }}».</p>{% endif %}
+  {% if a and b %}
+  <div class="duelo">{% for p in a|juntos:b %}
+    <div class="lado" style="{% colores p %}">
+      <img src="{% arte p.id 475 %}" width="230" height="230" alt="">
+      <h2><a href="{{ p.get_absolute_url }}">{{ p.nombre }}</a></h2>
+      <div class="lista-tipos">{% for t in p.tipos %}{% tipo t %}{% endfor %}</div>
+      <p>{{ p.altura_m }} m y {{ p.peso_kg }} kg</p>
+    </div>{% endfor %}
+  </div>
+  <section class="bloque">
+    <h2>Estadísticas</h2>
+    <div class="versus">{% for f in filas %}
+      <span class="barra izq{% if f.gana == 1 %} gano{% endif %}" style="--v:{{ f.a.ancho|unlocalize }}"><i></i></span><b{% if f.gana == 1 %} class="gana"{% endif %}>{{ f.a.valor }}</b><span>{{ f.nombre }}</span><b{% if f.gana == -1 %} class="gana"{% endif %}>{{ f.b.valor }}</b><span class="barra{% if f.gana == -1 %} gano{% endif %}" style="--v:{{ f.b.ancho|unlocalize }}"><i></i></span>{% endfor %}
+      <span class="barra" style="visibility:hidden"></span><b>{{ a.total }}</b><span><b>Total</b></span><b>{{ b.total }}</b><span class="barra" style="visibility:hidden"></span>
+    </div>
+  </section>
+  <section class="bloque">
+    <h2>En combate</h2>
+    {% for x, y, golpe, t in duelo %}<p>El mejor ataque de {{ x.nombre }} es de tipo {% tipo t %} y le hace <b>{{ golpe|signo }}</b> a {{ y.nombre }}.</p>{% endfor %}
+    <p>{% if primero %}{{ primero.nombre }} es más rápido, así que ataca primero.{% else %}Tienen la misma velocidad: el orden se decide al azar.{% endif %}</p>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

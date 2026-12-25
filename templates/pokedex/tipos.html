@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static poke %}
+{% block titulo %}Tabla de tipos, PokeSearch{% endblock %}
+{% block cabeza %}<script type="module" src="{% static 'js/tipos.js' %}"></script>{% endblock %}
+{% block contenido %}
+<div class="contenedor pagina">
+  <div>
+    <h1>Tabla de tipos</h1>
+    <p class="bajada">Elige uno o dos tipos y mira con qué conviene atacarlos.</p>
+  </div>
+  <form class="filtros" method="get" data-dos-tipos>
+    <fieldset class="grupo-opciones">
+      <legend>Mi rival es de tipo</legend>
+      <div class="pastillas">{% for t in tipos %}
+        <label class="pastilla de-tipo" style="--c:{{ t.color }};--t:{{ t.tinta }}"><input type="checkbox" name="tipo" value="{{ t.slug }}"{% if t in elegidos %} checked{% endif %}><span>{{ t.nombre }}</span></label>{% endfor %}
+      </div>
+    </fieldset>
+    <noscript><button class="boton">Ver debilidades</button></noscript>
+  </form>
+  {% if elegidos %}
+  <div class="dos disparejo" id="resultado">
+    <section class="bloque"><h2>{{ elegidos|join:" y " }} recibe</h2>{% include "parciales/defensas.html" %}</section>
+    <section class="bloque"><h2>Por ejemplo</h2>
+      {% if ejemplos %}<div class="minis">{% for p in ejemplos %}<a href="{{ p.get_absolute_url }}" title="{{ p.nombre }}"><img src="{% arte p.id 128 %}" width="74" height="74" alt="{{ p.nombre }}"></a>{% endfor %}</div>
+      {% else %}<p>Todavía no existe ningún Pokémon con esa combinación.</p>{% endif %}
+    </section>
+  </div>
+  {% endif %}
+  <section class="bloque">
+    <h2>Todos contra todos</h2>
+    <div class="tabla-ancha" tabindex="0" role="group" aria-label="Tabla completa de tipos">
+      <table class="matriz">
+        <thead><tr><td>Ataca / Defiende</td>{% for t in tipos %}<th scope="col" style="--c:{{ t.color }};--t:{{ t.tinta }}"><span>{{ t.nombre }}</span></th>{% endfor %}</tr></thead>
+        <tbody>{% for a, celdas in filas %}
+          <tr><th scope="row" style="--c:{{ a.color }};--t:{{ a.tinta }}"><span>{{ a.nombre }}</span></th>{% for d, m in celdas %}<td class="{{ m|clase_dano }}">{% if m != 1 %}{{ m|signo }}{% endif %}</td>{% endfor %}</tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

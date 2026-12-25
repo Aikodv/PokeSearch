@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar, PokeSearch{% endblock %}
+{% block contenido %}
+<div class="contenedor pagina"><div class="formulario">
+  <h1>Entrar</h1>
+  <form method="post">{% include "parciales/campos.html" %}<input type="hidden" name="next" value="{{ next }}"><button class="boton">Entrar</button></form>
+  <p>¿Primera vez? <a href="{% url 'registro' %}">Crear cuenta</a></p>
+</div></div>
+{% endblock %}

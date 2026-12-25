@@ -1,0 +1,41 @@
+{% load poke %}
+<section class="estallido" data-quien="{{ sala }}" data-url="{% url 'quien_jugar' %}" aria-label="¿Quién es ese Pokémon?">
+  <div class="contenedor">
+    <div class="figura">
+      {% include "parciales/boom.html" %}
+      <img class="sombra" alt="Silueta de un Pokémon" hidden>
+      <span class="signo" data-signo aria-hidden="true">?</span>
+      <img class="real" alt="" hidden>
+      <button class="boton" type="button" data-grito hidden>{% icono "sonido" %}Escuchar el grito</button>
+    </div>
+    <div class="estallido-texto">
+      <div class="marcador" data-marcador hidden>
+        <span class="vidas" data-vidas role="img" aria-label="3 vidas">{% bola %}{% bola %}{% bola %}</span>
+        <span><strong data-puntos>0</strong>puntos</span>
+        <span><strong data-racha>0</strong>seguidos</span>
+      </div>
+      <div aria-live="polite">
+        {% if sala == "portada" %}<h1 data-titulo>¿Quién es ese Pokémon?</h1>{% else %}<h2 class="grande" data-titulo>¿Quién es ese Pokémon?</h2>{% endif %}
+        <p class="japones" data-japones lang="ja" hidden></p>
+        <p data-mensaje hidden></p>
+      </div>
+      <div class="rapidez" data-rapidez hidden><i></i></div>
+      <div class="opciones" data-opciones></div>
+      <form class="escribir" data-escribir hidden>
+        <div class="sugeridor"><input class="campo" type="text" aria-label="Nombre del Pokémon" placeholder="Escribe su nombre" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60"></div>
+        <button class="boton">Responder</button>
+      </form>
+      <ul class="pistas" data-pistas></ul>
+      <form class="guardar" data-guardar hidden>
+        {% if not user.is_authenticated %}<input class="campo" type="text" maxlength="20" required aria-label="Tu nombre para el ranking" placeholder="Tu nombre para el ranking">{% endif %}
+        <button class="boton">Guardar puntaje</button>
+      </form>
+      <div class="acciones">
+        <button class="boton" type="button" data-siguiente hidden>Otro Pokémon</button>
+        <a class="boton claro" data-ver hidden>Ver su ficha</a>
+        <button class="enlace" type="button" data-pista hidden>{% if sala == "portada" %}Dame una pista{% else %}Dame una pista (resta 30 puntos){% endif %}</button>
+        {% if sala == "portada" %}<a class="enlace" href="{% url 'quien' %}">Jugar con vidas y puntaje</a>{% else %}<button class="enlace" type="button" data-rendirse hidden>No sé, muéstramelo</button>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,9 @@
+{% with ruta=request.resolver_match.url_name %}
+<a href="{% url 'pokedex' %}"{% if ruta == 'pokedex' or ruta == 'pokemon' %} aria-current="page"{% endif %}>Pokédex</a>
+<a href="{% url 'adivinador' %}"{% if ruta == 'adivinador' %} aria-current="page"{% endif %}>Adivinador</a>
+<a href="{% url 'quien' %}"{% if ruta == 'quien' %} aria-current="page"{% endif %}>¿Quién es?</a>
+<a href="{% url 'diario' %}"{% if ruta == 'diario' %} aria-current="page"{% endif %}>Diario</a>
+<a href="{% url 'equipo' %}"{% if ruta == 'equipo' %} aria-current="page"{% endif %}>Equipo</a>
+<a href="{% url 'comparar' %}"{% if ruta == 'comparar' %} aria-current="page"{% endif %}>Comparar</a>
+<a href="{% url 'tipos' %}"{% if ruta == 'tipos' %} aria-current="page"{% endif %}>Tipos</a>
+{% endwith %}

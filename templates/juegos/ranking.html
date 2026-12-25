@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Ranking, PokeSearch{% endblock %}
+{% block contenido %}
+<div class="contenedor pagina">
+  <div><h1>Ranking</h1><p class="bajada">Los diez mejores puntajes de ¿Quién es ese Pokémon?</p></div>
+  <div class="dos">{% for titulo, puntajes in tablas %}
+    <section class="bloque"><h2>{{ titulo }}</h2>
+      {% if puntajes %}<div class="tabla-ancha"><table class="tabla">
+        <thead><tr><th class="n" scope="col">Puesto</th><th scope="col">Entrenador</th><th class="n" scope="col">Puntos</th><th class="n" scope="col">Aciertos</th><th class="n" scope="col">Mejor racha</th></tr></thead>
+        <tbody>{% for p in puntajes %}<tr><td class="n">{{ forloop.counter }}</td><td><b>{{ p.nombre }}</b></td><td class="n">{{ p.puntos }}</td><td class="n">{{ p.aciertos }}</td><td class="n">{{ p.mejor_racha }}</td></tr>{% endfor %}</tbody>
+      </table></div>{% else %}<p>Todavía no hay puntajes. El primero puede ser tuyo.</p>{% endif %}
+    </section>{% endfor %}
+  </div>
+  <div><a class="boton" href="{% url 'quien' %}">Jugar</a></div>
+</div>
+{% endblock %}
